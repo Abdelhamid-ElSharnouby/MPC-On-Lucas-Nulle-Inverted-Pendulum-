@@ -32,9 +32,21 @@ def make_v1plus():
     return lnsim.MPC([2000, 0, 1000], Ts=0.01, Np=20, xLim=0.15, vLim=0.5)
 
 
+FAILS = [0]
+
+
 def v1plus_ctrl(mpc):
+    """lnsim.MPC.move returns 0.0 when osqp stops without a solution (seen in 6 of ~379k
+    calls, all after a long warm-started sequence; step A, 30 Nov). Retry once from a cold
+    start before accepting the fallback; FAILS counts the cases that still fail."""
     def f(z, r):
-        a, _ = mpc.move(np.asarray(z, float), r)
+        z = np.asarray(z, float)
+        a, it = mpc.move(z, r)
+        if it < 0:
+            mpc.prob.warm_start(x=np.zeros(mpc.nz), y=np.zeros(mpc.Ac.shape[0]))
+            a, it = mpc.move(z, r)
+            if it < 0:
+                FAILS[0] += 1
         return a
     return f
 

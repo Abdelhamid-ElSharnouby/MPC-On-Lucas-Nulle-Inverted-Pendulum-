@@ -49,24 +49,26 @@ Run on 30 Nov 2026 (00:55–01:20 Cairo) in the Linux VM of the Claude desktop a
 | Step −100→+100 held | 10/10 | 10/10 |
 | Random steps held | 20/20 | 20/20 |
 | Cases with a different outcome | — | **0 of 90** |
-| Largest peak \|x\| in held runs / margin to 150 mm | 144.6 mm / 5.4 mm | 145.2 mm / 4.8 mm |
+| Largest peak \|x\| in held runs / margin to 150 mm | 144.6 mm / 5.4 mm | 145.7 mm / 4.3 mm |
 | Time with true \|ẋ\| > 0.5 m/s | 9.2 % | 9.2 % |
-| Commands at \|a\| ≥ 9.99 | 2.8 % | 0.3 % (tanh approaches 10 but rarely reaches 9.99; not a fair saturation count) |
+| Commands at \|a\| ≥ 9.99 | 2.8 % | 0.5 % (tanh approaches 10 but rarely reaches 9.99; not a fair saturation count) |
 
 **Open-loop error against V1+ along V1+'s trajectories (26,799 states):**
 
 | Region | n | RMSE (m/s²) | max \|error\| |
 |---|---|---|---|
-| All | 26,799 | 0.12 | 9.99 |
-| No limit active (V1+ = its linear law) | 26,232 | 0.09 | 3.9 |
-| V1+ at ±10 | 131 | 0.56 | 2.4 |
-| Soft x / ẋ limit bending the move | 436 | 0.60 | 9.99 |
+| All | 26,801 | 0.12 | 4.4 |
+| No limit active (V1+ = its linear law) | 26,232 | 0.10 | 4.4 |
+| V1+ at ±10 | 131 | 0.49 | 2.1 |
+| Soft x / ẋ limit bending the move | 438 | 0.33 | 2.4 |
 
-The network is accurate where no limit binds and about 6× worse where a limit binds. That is the region where V1+ differs from LQR (H5). One soft-limit state is off by the full range.
+The error is about 3–5× larger where a limit binds, the region where V1+ differs from LQR (H5).
+
+**Correction (30 Nov, 01:40):** the first run reported a worst-case error of 9.99 m/s² in the soft-limit region. Step A showed that this came from `lnsim`, not the network: in 3 states osqp stopped without a solution after a long warm-started sequence, and `lnsim.MPC.move` returned its 0.0 fallback, while the toolbox V1+ gave ±10 or −4.6. Fix: `common.v1plus_ctrl` retries once from a cold start, and `train.py` drops labels that are still exactly 0.0 (2 of 379,204). The whole pipeline was rerun with the same seeds; the numbers above are from the rerun.
 
 Cost: 5·32 + 32·32 + 32·1 = 1,216 multiply-adds, 64 ReLU, 1 tanh per 10 ms; 1,281 weights + 10 normalization constants = 5.2 kB in single precision. Time on the F28335 is **not measured yet** (Processor Load on the rig).
 
 ## Limits
 - Simulation only. `lnsim` does not reproduce the rig oscillation or the 2–3× observer speed over-read, so passing in simulation is necessary, not sufficient.
-- **Step A is still open:** `lnsim`'s V1+ has not yet been compared with the toolbox V1+ state by state. The unconstrained gains match the rig's LQR gains exactly (`lnsim.lqr_c` gives K_L1 and K_L2 of `Calculations.m`), so states, signs and units agree. Constrained moves are not checked yet: run `matlab/stepA_check.m`.
+- **Step A passed (30 Nov, 01:44, R2025b, `buildID = "M2"`):** toolbox V1+ (`mpcmoveCodeGeneration`, as in the MPC block) vs `lnsim` V1+ on 1,067 states (all 131 saturated and all soft-limit states of the independent set + 2 % of the rest): RMS 0.0013 m/s², max 0.033 m/s², 0 states above 0.1. Parity `NN_D.m` (MATLAB, single) vs the Python network: max 1.6·10⁻⁵ m/s². Output in `matlab/stepA_result.csv`.
 - One teacher, one network size, one training seed.

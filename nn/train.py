@@ -32,7 +32,9 @@ def load(paths):
     d = [np.load(p) for p in paths]
     Z = np.concatenate([x['Z'] for x in d]); r = np.concatenate([x['r'] for x in d])
     a = np.concatenate([x['a'] for x in d]); ep = np.concatenate([x['ep'] for x in d])
-    return features(Z, r), a / AMAX, ep
+    ok = a != 0.0          # exact 0.0 = lnsim fallback when osqp found no solution (step A)
+    print(f'dropped {int((~ok).sum())} unsolved teacher labels of {len(a)}')
+    return features(Z[ok], r[ok]), a[ok] / AMAX, ep[ok]
 
 
 def init_params(H, rng, n_in=5):

@@ -35,6 +35,7 @@ def _init(mode, net):
 
 def episode(args):
     ep, kind, seed = args
+    f0 = c.FAILS[0]
     rng = np.random.default_rng(seed)
     if kind == 'catch':
         x0 = c.catch_state(rng, xi_max=3.0, xd_max=0.3); T = 3.0; rf = lambda t: 0.0
@@ -49,7 +50,7 @@ def episode(args):
     n = len(o['a'])
     return {'ep': np.full(n, ep), 'Z': np.stack([o['z0'], o['z1'], o['z2'], o['z3']], 1),
             'r': o['r'], 'a': o['a_teacher'], 'a_applied': o['a'],
-            'dropped': o['dropped'] is not None, 'kind': kind}
+            'dropped': o['dropped'] is not None, 'kind': kind, 'fails': c.FAILS[0] - f0}
 
 
 if __name__ == '__main__':
@@ -77,4 +78,4 @@ if __name__ == '__main__':
                         kinds=np.array([r['kind'] for r in res]))
     nd = sum(r['dropped'] for r in res)
     print(f"{a.mode}: {len(jobs)} episodes, {len(cat['a'])} samples, {nd} dropped, "
-          f"{time.time() - t0:.0f} s -> {a.out}")
+          f"{sum(r['fails'] for r in res)} unsolved V1+ calls, {time.time() - t0:.0f} s -> {a.out}")
