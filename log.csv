@@ -90,3 +90,75 @@ date,time,buildID,tag,calc_hash,model_hash,test,case,run,result,notes
 2026-11-28,18:10,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,13,held,"re-homed before every recording; free-run; catch 2.50 s, xi -0.12, at rest (recoverable), held 2.5 s; peak |x| 20 mm; LAB CHECK pasted with the block (matched)"
 2026-11-28,18:11,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,14,held,"re-homed before every recording; free-run; catch 0.75 s, xi +1.16, at rest (recoverable), held 4.25 s; peak |x| 102 mm"
 2026-11-28,18:12,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,15,dropped+unknown,"re-homed before every recording; free-run; A: catch 0.75 s, xi -1.98 (NOT recoverable, just above 1.9), dropped 1.12 s at Pos 160 mm; B: catch 4.25 s, xi -0.81, at rest, 0.75 s in file, outcome not observed -> excluded unless observed"
+2026-11-30,13:33,M3,campaign-1,ba1e1c5,9a7fb04,B,0p100,1,pass,diagnostic (plan 5.3); trigger Set_Pos; band 80-120 reached 0.70 s; hold std 6.1 mm; step back at 4.1 s
+2026-11-30,13:35,M3,campaign-1,ba1e1c5,9a7fb04,B,0p100,2,pass,diagnostic; band reached 0.78 s; hold std 11.6 mm; no step back in window
+2026-11-30,13:36,M3,campaign-1,ba1e1c5,9a7fb04,B,0p100,3,pass,diagnostic; band reached 1.58 s; hold std 9.7 mm; stall at 73-76 mm; step back 2.78 s
+2026-11-30,13:38,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,16,held,"free-run; catch 1.65 s, xi +0.58, at rest (recoverable), held 3.35 s; peak |x| 103 mm"
+2026-11-30,13:42,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,17,dropped+held,"free-run; A: catch 1.53 s, xi +1.98 (NOT recoverable), dropped 1.83 s; B: catch 4.18 s, xi +0.93, at rest, 0.83 s in file, held (observed at rig)"
+2026-11-30,13:45,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,18,held_unclassified,"free-run; Balance on at t=0 (balance continued from r17 B), not counted"
+2026-11-30,13:53,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,6,dropped+unknown,"free-run; A: catch 0.68 s, xi +0.81, at rest (recoverable), dropped 1.60 s, peak |x| 147 mm, aLQR 39 m/s2; B: catch 4.10 s, xi -0.81, 0.9 s in file, outcome not observed"
+2026-11-30,13:54,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,7,held,"free-run; catch 0.50 s, xi -0.47, at rest (recoverable), held 4.5 s; peak |x| 94 mm"
+2026-11-30,13:55,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,8,dropped,"free-run; catch 2.58 s, cart moving -0.60 m/s (NOT recoverable), dropped 3.18 s; aLQR 50 m/s2"
+2026-11-30,13:58,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,9,dropped+dropped+unknown,"free-run; A: catch 0.25 s, xi +0.46, recoverable, dropped 1.13 s; B: catch 2.23 s, xi -0.23, recoverable, dropped 3.05 s (aLQR 38 m/s2); C: catch 4.13 s, xi +0.58, 0.88 s in file, outcome not observed"
+2026-11-30,14:00,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,10,dropped,"free-run; catch 0.35 s, xi +0.58, at rest (recoverable), dropped 1.25 s, peak |x| 149 mm, aLQR 37 m/s2"
+2026-11-30,14:02,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,11,held_unclassified,"free-run; Balance on at t=0, not counted"
+2026-11-30,14:08,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,10,no_catch,free-run; no catch event in file
+2026-11-30,14:09,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,11,dropped,"free-run; catch 2.50 s, xi +2.09 (NOT recoverable), dropped 2.85 s"
+2026-11-30,14:10,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,12,dropped,"free-run; catch 3.68 s, xi +1.05, at rest (recoverable), dropped 4.00 s, peak |x| 139 mm, aLQR 48 m/s2"
+2026-11-30,14:12,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,13,dropped+dropped,"free-run; A: catch 1.90 s, xi -1.63, recoverable, dropped 2.23 s; B: catch 3.30 s, xi -1.16, recoverable, dropped 4.25 s (aLQR 58 m/s2)"
+2026-11-30,14:13,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,14,held,"free-run; catch 3.13 s, xi +0.23, at rest (recoverable), held 1.9 s to end; exported as r143, renamed r14"
+2026-11-30,14:37,M2,campaign-1,ba1e1c5,9a7fb04,C,catch,13,held,"free-run; catch 2.23 s, xi -0.81, recoverable, held 2.8 s; peak |x| 92 mm"
+2026-11-30,14:39,M2,campaign-1,ba1e1c5,9a7fb04,C,catch,14,held,"free-run; catch 0.83 s, xi +0.11, recoverable, held 4.2 s; peak |x| 50 mm"
+2026-11-30,14:40,M2,campaign-1,ba1e1c5,9a7fb04,C,catch,15,held_unclassified,"free-run; Balance on at t=0, not counted"
+2026-11-30,14:42,M2,campaign-1,ba1e1c5,9a7fb04,C,catch,16,dropped+held,"free-run; A: catch 0.50 s, xi -1.74, recoverable, dropped 0.85 s; B: catch 3.25 s, xi -0.46, recoverable, held 1.75 s to end"
+2026-11-30,14:51,M2,campaign-1,ba1e1c5,9a7fb04,C,catch,17,dropped+held,"free-run; A: catch 0.23 s, cart moving -0.52 m/s (NOT recoverable), dropped 0.63 s; B: catch 1.45 s, xi -0.47, recoverable, held 3.55 s"
+2026-11-30,15:15,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,21,held,"free-run; catch 0.88 s, xi -0.24, at rest (recoverable), held 4.1 s; peak |x| 15 mm; NOTE export time 15:15 is before r19 (15:43): check run order/naming"
+2026-11-30,15:43,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,19,held,"free-run; catch 1.60 s, xi -0.58, at rest (recoverable), held 3.4 s; peak |x| 52 mm"
+2026-11-30,15:46,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,20,dropped+unknown,"free-run; A: catch 3.45 s, xi +1.28, at rest (recoverable), dropped 3.80 s, peak |x| 139 mm; B: catch 4.20 s, cart moving +0.32 m/s (NOT recoverable), 0.8 s in file"
+2026-11-30,15:48,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,22,dropped+held,"free-run; A: catch 0.18 s, xi -1.63, at rest (recoverable), dropped 0.55 s, peak |x| 143 mm; B: catch 4.55 s, xi -0.58, 0.45 s in file, held (observed at rig)"
+2026-11-30,15:49,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,23,held,"free-run; catch 2.08 s, xi +0.35, at rest (recoverable), held 2.9 s; peak |x| 44 mm"
+2026-11-30,15:53,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,24,held_unclassified,"free-run; Balance on at t=0 (new catch before the window, held per rig observation), not counted"
+2026-11-30,15:54,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,25,held,"free-run; catch 3.70 s, xi +0.70, at rest (recoverable), 1.3 s in file, held (observed at rig); peak |x| 67 mm"
+2026-11-30,16:22,M3,campaign-1,ba1e1c5,9a7fb04,C,catch,26,dropped+unknown,"free-run; A: catch 0.30 s, xi -1.28, at rest (recoverable), dropped 0.65 s, peak |x| 146 mm; B: catch 4.08 s, xi -0.81, at rest, 0.92 s in file, outcome not observed -> excluded unless observed"
+2026-11-30,16:26,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,15,held,"free-run; catch 2.48 s, xi -0.93, recoverable, held 2.5 s; phi_dot channel missing (x_dot duplicated)"
+2026-11-30,16:28,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,16,held,"free-run; catch 1.98 s, xi -0.46, recoverable, held 3.0 s; phi_dot channel missing (x_dot duplicated)"
+2026-11-30,16:28,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,17,dropped+unknown,"free-run; A: catch 4.15 s, cart reading 1.24 m/s (NOT recoverable; encoder anomaly, aLQR 108 m/s2), dropped 4.25 s; B: catch 4.60 s, cart moving (NOT recoverable), 0.4 s in file; phi_dot channel missing"
+2026-11-30,16:30,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,18,dropped+dropped,"free-run; A: catch 2.00 s, cart moving +0.28 m/s (NOT recoverable); B: catch 2.75 s, xi +2.33 (NOT recoverable, encoder anomaly); phi_dot channel missing"
+2026-11-30,16:33,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,19,held,"free-run; catch 2.53 s, xi -0.81, recoverable, held 2.5 s; phi_dot channel restored"
+2026-11-30,16:44,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,20,dropped,"free-run; catch 4.00 s, xi +0.70, at rest (recoverable), dropped 4.80 s, peak |x| 144 mm"
+2026-11-30,16:45,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,21,held,"free-run; catch 2.75 s, xi +0.81, recoverable, held 2.25 s"
+2026-11-30,16:47,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,22,held,"free-run; catch 1.43 s, xi -0.81, recoverable, held 3.6 s"
+2026-11-30,16:48,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,23,dropped,"free-run; catch 1.63 s, cart moving +0.44 m/s (NOT recoverable), dropped 2.25 s"
+2026-11-30,16:50,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,24,dropped+dropped,"free-run; A: catch 0.28 s, cart reading -0.60 m/s (NOT recoverable; encoder anomaly); B: catch 3.30 s, xi +0.81, recoverable, dropped 4.28 s, peak |x| 144 mm"
+2026-11-30,16:54,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,12,held,"free-run; catch 3.43 s, xi -1.16, at rest (recoverable), held 1.58 s to end; aLQR 40 m/s2"
+2026-11-30,16:59,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,13,held,"free-run; catch 3.35 s, xi +0.93, at rest (recoverable), held 1.65 s to end; aLQR 58 m/s2"
+2026-11-30,17:00,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,14,held,"free-run; catch 1.28 s, xi -0.81, at rest (recoverable), held 3.7 s; peak |x| 64 mm"
+2026-11-30,17:01,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,15,dropped+dropped,"free-run; A: catch 2.90 s, xi -0.81, recoverable, dropped 3.78 s, peak |x| 144 mm; B: catch 4.85 s, xi +1.63, at rest, 0.15 s in file, dropped (observed at rig)"
+2026-11-30,17:02,L1,campaign-1,ba1e1c5,9a7fb04,C,catch,16,held,"free-run; catch 4.15 s, xi -0.58, at rest (recoverable), 0.85 s in file, held (observed at rig)"
+2026-11-30,17:08,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,25,dropped+dropped,"free-run; A: catch 2.00 s, xi +2.79 (NOT recoverable); B: catch 4.63 s, xi +1.28, recoverable, dropped 4.98 s at -154 mm"
+2026-11-30,17:10,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,26,dropped,"free-run; catch 1.73 s, xi +2.21 (NOT recoverable), dropped 2.08 s, aLQR 127 m/s2"
+2026-11-30,17:12,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,27,dropped,"free-run; catch 2.85 s, xi +1.05, recoverable, dropped 3.85 s, aLQR 100 m/s2"
+2026-11-30,17:13,L2,campaign-1,ba1e1c5,9a7fb04,C,catch,28,dropped+held,"free-run; A: catch 0.43 s, xi -1.28, recoverable, dropped 0.78 s at +150 mm; B: catch 4.18 s, xi -1.28, 0.83 s in file, held (observed at rig)"
+2026-11-30,18:11,L2,campaign-1,ba1e1c5,9a7fb04,D,push,1,held,strength -89; start Pos 5; resp peak 187; peak |x| 128; aLQR 29 m/s2
+2026-11-30,18:13,L2,campaign-1,ba1e1c5,9a7fb04,D,push,2,dropped,strength -87; start Pos 1; dropped 1.53 s at -151 mm; aLQR 102 m/s2; later catch 3.90 s xi +1.05 at rest (recoverable) dropped 4.25 s -> counted in test C
+2026-11-30,18:14,L2,campaign-1,ba1e1c5,9a7fb04,D,push,3,held,strength -47; start Pos -3; peak |x| 94
+2026-11-30,18:15,L2,campaign-1,ba1e1c5,9a7fb04,D,push,4,dropped,EXCLUDED from strength analysis: tap before the 300 ms window (strength ~-137); dropped; later catch 2.63 s xi +2.33 (NOT recoverable)
+2026-11-30,18:16,L2,campaign-1,ba1e1c5,9a7fb04,D,push,5,dropped,strength -140; start Pos -18; dropped 3.08 s at +151 mm
+2026-11-30,18:16,L2,campaign-1,ba1e1c5,9a7fb04,D,push,6,held,strength -37; start Pos -11; peak |x| 40
+2026-11-30,18:17,L2,campaign-1,ba1e1c5,9a7fb04,D,push,7,held,strength -32; start Pos -14; peak |x| 44
+2026-11-30,18:27,M3,campaign-1,ba1e1c5,9a7fb04,D,push,1,held,EXCLUDED: tap before the window (strength ~-39)
+2026-11-30,18:28,M3,campaign-1,ba1e1c5,9a7fb04,D,push,2,dropped+held,"no push analysed (catch file); A: catch 0.55 s xi -1.28 at rest (recoverable) dropped 0.93 s at +150 mm -> test C; B: catch 1.28 s cart moving (NOT recoverable), held"
+2026-11-30,18:29,M3,campaign-1,ba1e1c5,9a7fb04,D,push,3,held,"EXCLUDED (strict rule): tap at 0.25 s, only 250 ms pre-tap data (window needs 300 ms); strength ~-74; start Pos 15; peak |x| 101"
+2026-11-30,18:32,M3,campaign-1,ba1e1c5,9a7fb04,D,push,4,held,strength -34; start Pos -6; peak |x| 100
+2026-11-30,18:33,M3,campaign-1,ba1e1c5,9a7fb04,D,push,5,held,strength -20; start Pos 7; peak |x| 59
+2026-11-30,18:34,M3,campaign-1,ba1e1c5,9a7fb04,D,push,6,held,strength -52; start Pos 11; peak |x| 115
+2026-11-30,18:34,M3,campaign-1,ba1e1c5,9a7fb04,D,push,7,held,EXCLUDED from main analysis: start Pos 21 mm (> 20); strength -22; kept for sensitivity
+2026-11-30,18:35,M3,campaign-1,ba1e1c5,9a7fb04,D,push,8,held,EXCLUDED from main analysis: start Pos 22 mm (> 20); strength -61; kept for sensitivity
+2026-11-30,18:38,M3,campaign-1,ba1e1c5,9a7fb04,D,push,9,dropped,strength -124; start Pos -5; dropped 3.10 s at +157 mm; aMPC saturated 10
+2026-11-30,18:44,M3,campaign-1,ba1e1c5,9a7fb04,D,push,10,dropped,"strength -137; start Pos 15; dropped 0.93 s at +154 mm; later catch 4.10 s xi -0.93 at rest, 0.9 s in file, outcome not observed -> test C unknown"
+2026-11-30,18:44,M3,campaign-1,ba1e1c5,9a7fb04,D,push,11,held,"strength +24 (first + side tap); start Pos 19; peak |x| 84; file starts with catch 0.93 s xi -0.58 at rest, held 4.1 s -> test C held"
+2026-11-30,18:45,M3,campaign-1,ba1e1c5,9a7fb04,D,push,12,held,strength -57; start Pos 3; peak |x| 112
+2026-11-30,18:46,M3,campaign-1,ba1e1c5,9a7fb04,D,push,13,held,strength -24; start Pos 10; peak |x| 68
+2026-11-30,18:47,M3,campaign-1,ba1e1c5,9a7fb04,D,push,14,held,strength -18; start Pos -7; peak |x| 61; aMPC max 7.6
+2026-11-30,18:56,M3,campaign-1,ba1e1c5,9a7fb04,D,push,15,dropped,EXCLUDED from strength analysis: tap at 0.05 s before the window (strength ~-84); dropped 0.45 s at +155 mm; re-catch 1.63 s xi +0.12 at rest (recoverable) held 3.4 s -> test C held
+2026-11-30,18:57,M3,campaign-1,ba1e1c5,9a7fb04,D,push,16,held,strength -57; start Pos -14; resp peak 134; peak |x| 119
