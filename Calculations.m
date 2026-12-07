@@ -1,9 +1,10 @@
 %% Build selector: set buildID in the Command Window, then run this file:
 %     clear; buildID = "M2"; Calculations;
 %  L1 course LQR | L2 LQR q2000 | M1 MPC q1000 | M2 V1+ | M3 V1+ without speed limit
+%  N1 NN imitating M3 (NN_D.m drives; M3 computed in parallel, shown as aMPC)
 if ~exist('buildID', 'var'), error('Set buildID first:  clear; buildID = "M2"; Calculations;'); end
 buildID = string(buildID);
-assert(any(buildID == ["L1" "L2" "M1" "M2" "M3"]), 'buildID must be L1, L2, M1, M2 or M3');
+assert(any(buildID == ["L1" "L2" "M1" "M2" "M3" "N1"]), 'buildID must be L1, L2, M1, M2, M3 or N1');
 
 %% Inverted Pendulum State Space Model
 m = 0.3;
@@ -275,7 +276,7 @@ if noOVlimits
     mpcD.OV(1).Min = -Inf; mpcD.OV(1).Max = Inf;
     mpcD.OV(3).Min = -Inf; mpcD.OV(3).Max = Inf;
 end
-noVlim = (buildID == "M3");   % M3 ablation: remove ONLY the soft speed limit
+noVlim = any(buildID == ["M3" "N1"]);   % M3 ablation: remove ONLY the soft speed limit; N1 runs M3 in parallel (teacher)
 if noVlim
     mpcD.OV(3).Min = -Inf; mpcD.OV(3).Max = Inf;
 end
@@ -356,20 +357,24 @@ fr     = 0.3;                % pendulum friction of the LN plant block
 qPos   = 0.054/16000;        % encoder resolution [m]      (3.375 um)
 qAng   = 2*pi/65535;         % CAN-angle resolution [rad]
 theta0 = pi + 1.5*pi/180;    % plant start angle: pi = upright, 0 = hanging
-useMPC = double(startsWith(buildID, "M"));   % set by buildID: L-builds LQR drives, M-builds MPC drives
+useMPC = double(startsWith(buildID, "M") || buildID == "N1");  % L-builds LQR drives, M-builds MPC drives
+useNN  = double(buildID == "N1");   % N1: the NN drives (Switch "MPC or NN" after "LQR or MPC" in the model)
 spStepTime = 3;              % Set_Pos step time [s]  (use ~12 s for a swing-up test: catch needs |x| < 30 mm)
 spStepSize = 100;            % Set_Pos step size [mm]
 
 %% Lab check (printed every run)
-fprintf('\nLAB CHECK: fISR=%d  nMPC=%d  Tisr=%g  NpD=%d  W rows=%d  last row=%s  qD=%s  xLim=%g  vLim=%g  data=%s  useMPC=%d\n', ...
+fprintf('\nLAB CHECK: fISR=%d  nMPC=%d  Tisr=%g  NpD=%d  W rows=%d  last row=%s  qD=%s  xLim=%g  vLim=%g  data=%s  useMPC=%d  useNN=%d\n', ...
     fISR, nMPC, Tisr, mpcD.PredictionHorizon, size(mpcD.Weights.OV,1), mat2str(mpcD.Weights.OV(end,:)), ...
-    mat2str(qD), mpcD.OV(1).Max, mpcD.OV(3).Max, class(mpcState0.Plant), useMPC);
+    mat2str(qD), mpcD.OV(1).Max, mpcD.OV(3).Max, class(mpcState0.Plant), useMPC, useNN);
 
 % Build ID + file fingerprints (= git blob hashes; compare with "git ls-tree <tag>" on the laptop)
 mdlName = 'A62_SwingUp_Control_MPC_scops';
 hCalc = gitBlobHash([mfilename('fullpath') '.m'], true);
 hMdl  = gitBlobHash(which([mdlName '.slx']), false);
-fprintf('BUILD %s   Calculations.m %s   %s.slx %s\n', buildID, hCalc(1:7), mdlName, hMdl(1:7));
+fNN = which('NN_D.m');                % network used by the NN_fcn block (copy of nn/matlab/NN_D.m)
+if isempty(fNN), hNN = 'MISSING'; else, hNN = gitBlobHash(fNN, true); end
+fprintf('BUILD %s   Calculations.m %s   %s.slx %s   NN_D.m %s\n', buildID, hCalc(1:7), mdlName, hMdl(1:7), hNN(1:7));
+if buildID == "N1" && isempty(fNN), warning('NN_D.m not found on the path - N1 cannot be built.'); end
 fprintf('K = %s   Nbar = %.4g\n', mat2str(K, 5), Nbar);
 if bdIsLoaded(mdlName) && strcmp(get_param(mdlName, 'Dirty'), 'on')
     warning('Model has UNSAVED changes in memory - Ctrl+B would build them. Close without saving and reopen.');
