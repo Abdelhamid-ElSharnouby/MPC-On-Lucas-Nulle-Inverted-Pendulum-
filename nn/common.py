@@ -1,4 +1,5 @@
-"""Closed-loop simulation for the NN imitation of V1+ (M2), built on analysis/lnsim.py.
+"""Closed-loop simulation for the NN imitation of the MPC teacher (M3 from 7 Dec 2026; M2 = V1+ in the
+30 Nov run, commit 3dfc45a), built on analysis/lnsim.py.
 
 Same plant, drive, course v_set integrator and course observer as lnsim.simulate(obs=True),
 with three additions that match the lab build (tag campaign-1):
@@ -26,10 +27,17 @@ V_CLAMP = 0.5
 XI_GAIN = 6.68          # xi = phid + 6.68 phi (rad/s), recoverable if |xi| < 1.9 and |xdot| < 0.2
 
 
+TEACHER = 'M3'   # 7 Dec 2026: M3 is the main MPC and the NN teacher (Lab_Plan_Dec2026 6.1)
+
+
 def make_v1plus():
-    """V1+ = M2: qD [2000 0 1000], Np 20, Nc 5 (blocking [1 1 1 1 16]), Ts 10 ms,
-    a +-10 hard, x +-0.15 soft, xdot +-0.5 soft. Same object as analysis/check_mpc_command.py."""
-    return lnsim.MPC([2000, 0, 1000], Ts=0.01, Np=20, xLim=0.15, vLim=0.5)
+    """Teacher MPC (function name kept so the pipeline is unchanged).
+    M3 = V1+ without the speed limit: qD [2000 0 1000], Np 20, Nc 5 (blocking [1 1 1 1 16]),
+    Ts 10 ms, a +-10 hard, x +-0.15 soft, no xdot limit (vLim = Inf; lnsim skips the constraint).
+    M2 = V1+ (xdot +-0.5 soft), the teacher of the 30 Nov run. vClamp +-0.5 on the observer speed
+    stays in front of the controller for both (as on the rig)."""
+    vlim = np.inf if TEACHER == 'M3' else 0.5
+    return lnsim.MPC([2000, 0, 1000], Ts=0.01, Np=20, xLim=0.15, vLim=vlim)
 
 
 FAILS = [0]

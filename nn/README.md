@@ -72,3 +72,45 @@ Cost: 5·32 + 32·32 + 32·1 = 1,216 multiply-adds, 64 ReLU, 1 tanh per 10 ms; 1
 - Simulation only. `lnsim` does not reproduce the rig oscillation or the 2–3× observer speed over-read, so passing in simulation is necessary, not sufficient.
 - **Step A passed (30 Nov, 01:44, R2025b, `buildID = "M2"`):** toolbox V1+ (`mpcmoveCodeGeneration`, as in the MPC block) vs `lnsim` V1+ on 1,067 states (all 131 saturated and all soft-limit states of the independent set + 2 % of the rest): RMS 0.0013 m/s², max 0.033 m/s², 0 states above 0.1. Parity `NN_D.m` (MATLAB, single) vs the Python network: max 1.6·10⁻⁵ m/s². Output in `matlab/stepA_result.csv`.
 - One teacher, one network size, one training seed.
+
+## Rerun with M3 as teacher (7 Dec 2026)
+
+M3 (V1+ without the speed limit) became the main MPC and the NN teacher on 2 Dec (`Lab_Plan_Dec2026.md` 6.1).
+Only the teacher changed (`common.py`: `TEACHER = 'M3'`, `vLim = Inf`); gate fixed beforehand in `GATE_M3.md`
+(same thresholds and seeds as `GATE.md`); same commands and seeds as above, outputs suffixed `_m3`
+(`run_m3.sh`; steps were run one at a time in the VM because background jobs were killed).
+The M2 run (`net_d2`, `NN_D.m` of 30 Nov) is in commit `3dfc45a`.
+
+| | M3 teacher | net_d2_m3 | (30 Nov: V1+ / net_d2) |
+|---|---|---|---|
+| Gate catches / step | 18/20, 5/5 | 18/20, 5/5 → **PASS** | 18/20, 5/5 / 18/20, 5/5 |
+| Independent set: catches held | 47/60 [0.66, 0.87] | 47/60 [0.66, 0.87] | 48/60 / 48/60 |
+| Step −100→+100 / random steps | 10/10, 20/20 | 10/10, 20/20 | same |
+| Cases with a different outcome | — | **0 of 90** | 0 of 90 |
+| Smallest margin to 150 mm (held runs) | 2.6 mm | 0.7 mm | 5.4 / 4.3 mm |
+| Time with true \|ẋ\| > 0.5 m/s | 10.4 % | 10.4 % | 9.3 / 9.2 % |
+| Commands at \|a\| ≥ 9.99 | 11.3 % | 6.2 % (tanh) | 2.8 / 0.5 % |
+
+Open-loop error against M3 along M3's trajectories:
+
+| Region | n | RMSE (m/s²) | max \|error\| |
+|---|---|---|---|
+| All | 26,530 | 0.078 | 2.0 |
+| No limit active | 26,051 | 0.049 | 1.2 |
+| M3 at ±10 | 407 | 0.38 | 2.0 |
+| Soft x limit bending the move | 72 | 0.74 | 1.9 |
+
+The error is about 8–15× larger where a limit binds (H5). M3 saturates about 3× more often than V1+.
+
+**Rig dry build (7 Dec, net_d2 = M2 teacher, no data):** R2022a codegen of `NN_D` on the F28335 OK, Processor
+Load max 11 % vs 10 % for the campaign M3 build. At one catch transient (x 9 mm, x̂_dot 0.5 clamped, φ 8°,
+φ̇ −82 °/s) the board's net_d2 gave +0.66 while aMPC (M3) was +10. In lnsim at that state: M2 teacher +0.53,
+net_d2 +0.66, **M3 teacher +10.0, net_d2_m3 +9.99** — the early release came from the M2 teacher's speed limit.
+
+**Step A (7 Dec, R2025b, `buildID = "M3"`):** toolbox M3 (`mpcmoveCodeGeneration`) vs lnsim M3 on 971 states
+(403 saturated): RMS 0.0083 m/s², max 0.135 m/s², 3 states > 0.1 (30 Nov, M2: RMS 0.0013, max 0.033, 0).
+The 3 states are near the soft x limit (x = −0.09, +0.09, +0.12 m with x̂_dot at the ±0.5 clamp); hypothesis:
+small differences in soft-constraint handling (toolbox ECR slack vs lnsim slack weight), which matter more
+without the speed limit. The replica error is ~10× smaller than the network's own error in the same region.
+No pass threshold for Step A was fixed in advance; reported as is. Parity `NN_D.m` vs Python: RMS 1.9e-6,
+max 2.4e-5 m/s².

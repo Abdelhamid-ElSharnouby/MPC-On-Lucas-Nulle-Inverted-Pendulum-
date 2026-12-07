@@ -1,5 +1,5 @@
 % Step A + NN parity check. Run at home (R2025b), from the repo root:
-%   clear; buildID = "M2"; Calculations; run('nn/matlab/stepA_check.m')
+%   clear; buildID = "M3"; Calculations; run('nn/matlab/stepA_check.m')
 % (A) V1+ as on the chip (mpcmoveCodeGeneration, same calls as the MPC block) vs lnsim's V1+.
 % (B) NN_D.m in MATLAB vs the Python network on the same states.
 here = fileparts(mfilename('fullpath'));
