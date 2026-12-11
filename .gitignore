@@ -42,3 +42,4 @@ desktop.ini
 .ipynb_checkpoints/
 nn/data/
 __pycache__/
+analysis/out/
