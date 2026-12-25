@@ -4,7 +4,8 @@ extremum in the CSV (same sign, within 10 % / 3 deg/s of the logged value, t >= 
 takes the tap onset as the last sample before it with |phi_dot| < 15 deg/s, and measures from the onset
 to the drop (Balance off) or onset + 2.0 s, whichever comes first.
 Main set: pushes with a logged strength and no EXCLUDED note (300 ms window, start |Pos| <= 20 mm).
-rule_drop_recovered pushes are listed separately (treatment open).
+rule_drop_recovered pushes (software drop rule fired, pendulum physically re-caught) are scored as dropped
+by the predefined fail criterion (decision 25 Dec, Lab_Plan_Dec2026 section 10); flagged rdr in the output.
 Run from the repo root:  python analysis/push_metrics.py"""
 import csv, re, sys, os, json, numpy as np
 sys.path.insert(0, 'analysis'); from lnload import load
@@ -23,11 +24,12 @@ for r in rows:
         excl = 'EXCLUDED' in seg
         why = ('300 ms window' if ('window' in seg or 'tap at 0.' in seg) else 'start Pos > 20') if excl else ''
         outc = res[k] if k < len(res) else res[0]
-        if r['result'] == 'rule_drop_recovered': outc = 'rule_drop_recovered'
+        rdr = r['result'] == 'rule_drop_recovered'
+        if rdr: outc = 'dropped'   # predefined drop rule (|x| >= 150 mm) fired; pendulum physically re-caught
         tap_hint = re.search(r'tap ~?(\d+\.\d+) s', seg)
         f = f"data/{r['date']}/{r['buildID']}_D_push_r{r['run']}.csv"
         e = dict(date=r['date'], ctrl=r['buildID'], tag=r['tag'], run=int(r['run']), lab=lab, S=S,
-                 start_pos=float(sp.group(1)) if sp else None, outcome=outc, excluded=excl, why=why)
+                 start_pos=float(sp.group(1)) if sp else None, outcome=outc, excluded=excl, why=why, rdr=rdr)
         if not os.path.exists(f): problems.append((f, 'missing')); continue
         d = load(f, CH); t, w, b = d['Time'], d['phi_dot'], d['Balance'] > 50
         tol = max(3.0, 0.1 * abs(S)); cand = None
@@ -57,7 +59,7 @@ main = [e for e in out if not e['excluded'] and e['outcome'] in ('held', 'droppe
 bins = [(0, 40), (40, 70), (70, 100), (100, 999)]
 med = lambda v: f"{np.median(v):.0f}" if len(v) else '-'
 pct = lambda v: f"{100*np.median(v):.0f} %" if len(v) else '-'
-print(f"\nMain set: {len(main)} pushes (excluded: {sum(e['excluded'] for e in out)}, rule_drop_recovered: {sum(e['outcome']=='rule_drop_recovered' for e in out)})")
+print(f"\nMain set: {len(main)} pushes (excluded: {sum(e['excluded'] for e in out)}, of which rule_drop_recovered scored as dropped: {sum(e.get('rdr', False) for e in out)})")
 for c in ['L1', 'L2', 'M2', 'M3', 'N1']:
     E = [e for e in main if e['ctrl'] == c]
     if not E: continue
