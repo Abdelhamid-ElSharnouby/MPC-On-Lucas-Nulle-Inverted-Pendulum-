@@ -1,7 +1,12 @@
 """Test C (swing-up catches) counts from log.csv, one event per catch (A/B/C inside a file, re-catches
 inside push files included). Rules (fixed during the campaign, Lab_Plan_Dec2026 section 3):
-recoverable = cart at rest and |xi| < 1.9; held = Balance on >= 1.5 s or seen at the rig;
+recoverable = cart at rest (|v| < 0.2 m/s) and |xi| < 1.9 rad/s; held = Balance on >= 1.5 s or seen at the rig;
 catch before the window = held_unclassified (not counted); 24 Nov Balance-trigger files reported apart.
+Correction of 27 Dec 2026: v and xi are computed here from the CSV files for every catch, with the written
+rule (phi_dot over 50 ms AROUND the catch: one sample before to one sample after). The xi values noted in
+log.csv follow that rule on all days except 2 Dec, where the window ended at the catch. log.csv is not
+changed; the noted classification stays available as variant 'aslogged', and variant 'before' uses the
+window that ends at the catch on all days.
 Prints success rates with Wilson 95 % intervals, Newcombe differences, Fisher exact p, sensitivity
 variants and the per-day split; writes analysis/out/test_c_events.json for event_metrics.py.
 Run from the repo root:  python analysis/test_c_counts.py [log.csv]"""
@@ -77,10 +82,38 @@ for r in rows:
                 events.append({**base,'ev':'A','rec':True,'out':'dropped','src':'D-recatch','note':n[:90]})
                 continue
             events.append({**base,'ev':'rc','rec':rec,'out':out,'src':'D-recatch','note':seg[:90]})
-# report
-print('\nUNRESOLVED recoverability:')
+# ---------- score every catch from its CSV file (written rule) ----------
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from lnload import load
+OMEGA,XI_MAX,V_MAX=6.68,1.9,0.2          # 1/s, rad/s, m/s
+def catches(e):
+    """All catches in the file that have a sample before them: v, xi around, xi before, one-sided flags."""
+    d=load(f"data/{e['date']}/{e['ctrl']}_{dict(C='C_catch',D='D_push')[e['test']]}_r{e['run']}.csv",['Time','Balance','Phi','Pos'])
+    b=d['Balance']>50; phi=[math.radians(v) for v in d['Phi']]; x=[v/1000 for v in d['Pos']]; n=len(phi); T=0.025; out=[]
+    for i in range(1,n):
+        if b[i] and not b[i-1]:
+            hi,lo=min(i+1,n-1),max(i-2,0)
+            out.append(dict(t=round(float(d['Time'][i]),3), v=(x[i]-x[i-1])/T,
+                xi=(phi[hi]-phi[i-1])/((hi-i+1)*T)+OMEGA*phi[i], xi_before=(phi[i]-phi[lo])/((i-lo)*T)+OMEGA*phi[i],
+                one_sided=i==n-1, one_sided_before=i==1))
+    return out
+byfile=collections.defaultdict(list)
 for e in events:
-    if e['rec'] in (None,'assumed') and e['src']!='C24trig': print(' ',e['date'],e['ctrl'],e['test'],e['run'],e['ev'],e['out'],'|',e.get('note',''))
+    e['rec_log']=e['rec']
+    if e['src']!='C24trig' and e['out'] not in ('no_catch','held_unclassified'): byfile[(e['date'],e['ctrl'],e['test'],e['run'])].append(e)
+for evs in byfile.values():
+    c=catches(evs[0])
+    if evs[0]['src']=='D-recatch': c=[c[0]] if evs[0]['ev']=='A' else [c[-1]]   # the re-catch named in the log
+    c=[None]*(len(evs)-len(c))+c[-len(evs):]          # events before the window have no pre-catch sample
+    for e,k in zip(evs,c):
+        if k is None: e['rec']=e['rec_before']=False; continue
+        e.update(k); rest=abs(k['v'])<V_MAX-1e-9
+        e['rec']=rest and abs(k['xi'])<XI_MAX; e['rec_before']=rest and abs(k['xi_before'])<XI_MAX
+print('\nCLASS DIFFERS FROM THE LOG NOTE (written rule applied to the CSV):')
+for e in events:
+    if 'xi' in e and bool(e['rec'])!=(e['rec_log'] in (True,'assumed')):
+        print(f"  {e['date']} {e['ctrl']} {e['test']} r{e['run']} {e['ev']}  t {e['t']:.3f} s  xi {e['xi']:+.2f} (before: {e['xi_before']:+.2f})  v {e['v']:+.2f}  recoverable {e['rec_log']} -> {e['rec']}  {e['out']}")
+print('ONE-SIDED xi (catch on the last sample):',[f"{e['tag']} {e['ctrl']} {e['test']} r{e['run']} {e['ev']} {e['out']} xi {e['xi']:+.2f}" for e in events if e.get('one_sided')])
+print('ONE-SIDED in the before-window:',[f"{e['ctrl']} {e['test']} r{e['run']} {e['ev']}" for e in events if e.get('one_sided_before')])
 tab=collections.defaultdict(lambda:collections.Counter())
 for e in events:
     if e['rec'] in (True,'assumed'):
@@ -97,22 +130,18 @@ import json; os.makedirs('analysis/out',exist_ok=True); json.dump(events,open('a
 # ---------- final tables ----------
 import re as _re
 def obs(e): return bool(_re.search(r'observed|hold observed|in file, held|in file, dropped',e.get('note','') or ''))
-def xi_of(e):
-    m=_re.search(r'xi\s*(?:approx\s*)?([+-]?\d+\.\d+)',e.get('note','') or ''); return abs(float(m.group(1))) if m else None
 def tally(evs):
     h=sum(1 for e in evs if e['out'].startswith('held')); d=sum(1 for e in evs if e['out'].startswith('dropped')); return h,d
-def rec(e): return e['rec'] in (True,'assumed')
+REC=dict(aslogged='rec_log',before='rec_before')
 def sel(ctrl,tag,mode='main'):
     out=[]
     for e in events:
-        if e['ctrl']!=ctrl or e['tag']!=tag or not rec(e): continue
+        if e['ctrl']!=ctrl or e['tag']!=tag or e.get(REC.get(mode,'rec')) not in (True,'assumed'): continue
         if e['date']=='2026-11-24' and mode!='with24': continue
         if mode=='Conly' and e['src']!='C': continue
         if mode=='noobs' and obs(e): continue
         if mode=='xi155':
-            x=xi_of(e)
-            if x is not None and x>=1.55: continue
-        if mode=='noassumed' and e['rec']=='assumed': continue
+            if abs(e['xi'])>=1.55: continue
         out.append(e)
     return out
 from scipy.stats import fisher_exact
@@ -120,7 +149,7 @@ def newcombe(h1,n1,h2,n2):
     l1,u1=wilson(h1,n1); l2,u2=wilson(h2,n2); p1,p2=h1/n1,h2/n2; d=p1-p2
     return d, d-math.sqrt((p1-l1)**2+(u2-p2)**2), d+math.sqrt((u1-p1)**2+(p2-l2)**2)
 print('\n=== FINAL (main = from 25 Nov, C files + D-file re-catches) ===')
-for mode in ['main','Conly','noobs','xi155','noassumed','with24']:
+for mode in ['main','aslogged','before','Conly','noobs','xi155','with24']:
     print('--',mode)
     res={}
     for tag,ctrls in [('campaign-1',['L1','L2','M2','M3']),('campaign-2',['N1','M3'])]:
@@ -131,6 +160,16 @@ for mode in ['main','Conly','noobs','xi155','noassumed','with24']:
         (h1,n1),(h2,n2)=res[a],res[b]
         dd,lo,hi=newcombe(h1,n1,h2,n2); p=fisher_exact([[h1,n1-h1],[h2,n2-h2]])[1]
         print(f'   {a[1]}({a[0][-1]}) - {b[1]}: diff {dd:+.2f} [{lo:+.2f}, {hi:+.2f}], Fisher p = {p:.3f}')
+print('\n=== M3 before and after the choice of 2 Dec (main) ===')
+def part(c,lo,hi): return tally([e for e in sel(c,'campaign-1') if lo<=e['date']<=hi])
+for name,lo,hi in [('25 Nov - 2 Dec','2026-11-25','2026-12-02'),('7 Dec','2026-12-07','2026-12-07')]:
+    for a,b in (('M3','L2'),('M3','M2')):
+        (h1,d1),(h2,d2)=part(a,lo,hi),part(b,lo,hi)
+        if h2+d2==0: continue
+        dd,l,u=newcombe(h1,h1+d1,h2,h2+d2); p=fisher_exact([[h1,d1],[h2,d2]])[1]
+        print(f'   {name}: {a} {h1}/{h1+d1} - {b} {h2}/{h2+d2}: {dd:+.2f} [{l:+.2f}, {u:+.2f}], Fisher p = {p:.3f}')
+print('unknown outcome, not counted:',{f'{t} {c}':sum(e['out'].startswith('unknown') for e in sel(c,t)) for t,cs in [('campaign-1',['L1','L2','M2','M3']),('campaign-2',['N1','M3'])] for c in cs})
+print('scored from the rig observation:',{f'{t} {c}':sum(obs(e) for e in sel(c,t) if e['out'][:4] in('held','drop')) for t,cs in [('campaign-1',['L1','L2','M2','M3']),('campaign-2',['N1','M3'])] for c in cs})
 print('\n=== per day (main) ===')
 for tag,ctrls in [('campaign-1',['L1','L2','M2','M3']),('campaign-2',['N1','M3'])]:
     for c in ctrls:
